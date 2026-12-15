@@ -1,0 +1,79 @@
+name: Compilar OrangeFox (guamp)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['device/**', '.github/workflows/build.yml']
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Liberar espaco e criar swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af
+          sudo swapoff -a
+          sudo fallocate -l 12G /mnt/swap-fox
+          sudo chmod 600 /mnt/swap-fox
+          sudo mkswap /mnt/swap-fox
+          sudo swapon /mnt/swap-fox
+          df -h /
+
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aria2 bc bison build-essential ccache cpio curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev libelf-dev liblz4-tool libncurses5 libncurses5-dev libssl-dev libxml2-utils lzop openjdk-11-jdk patchelf python2 python3 rsync schedtool squashfs-tools unzip xsltproc zip zlib1g-dev
+          sudo ln -sf /usr/bin/python2 /usr/local/bin/python
+          sudo curl -sL https://storage.googleapis.com/git-repo-downloads/repo -o /usr/local/bin/repo
+          sudo chmod a+rx /usr/local/bin/repo
+          git config --global user.name github-actions
+          git config --global user.email github-actions@users.noreply.github.com
+
+      - name: Baixar o codigo do OrangeFox 12.1
+        run: |
+          git clone https://gitlab.com/OrangeFox/sync.git "$HOME/sync"
+          cd "$HOME/sync"
+          ./orangefox_sync.sh --branch 12.1 --path "$HOME/fox_12.1"
+
+      - name: Adicionar a arvore do guamp
+        run: |
+          cd "$HOME/fox_12.1"
+          mkdir -p device/motorola
+          cp -a "$GITHUB_WORKSPACE/device/motorola/guamp" device/motorola/
+          [ -d device/qcom/twrp-common ] || git clone --depth 1 -b android-12.1 https://github.com/TeamWin/android_device_qcom_twrp-common device/qcom/twrp-common
+
+      - name: Compilar
+        run: |
+          cd "$HOME/fox_12.1"
+          export ALLOW_MISSING_DEPENDENCIES=true LC_ALL=C FOX_BUILD_DEVICE=guamp
+          source build/envsetup.sh
+          lunch twrp_guamp-eng
+          mka adbd recoveryimage 2>&1 | tee "$HOME/build.log"
+          exit ${PIPESTATUS[0]}
+
+      - name: Enviar a imagem
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-guamp
+          path: |
+            ~/fox_12.1/out/target/product/guamp/OrangeFox*.img
+            ~/fox_12.1/out/target/product/guamp/OrangeFox*.zip
+            ~/fox_12.1/out/target/product/guamp/recovery.img
+          if-no-files-found: error
+
+      - name: Enviar o log se falhar
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: ~/build.log
+          if-no-files-found: ignore
