@@ -180,15 +180,17 @@ BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
 BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 1
 
 # Encryption
-PLATFORM_SECURITY_PATCH := 2099-12-31
-VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
-PLATFORM_VERSION := 99.87.36
+# Versao e patches iguais aos do LineageOS 24.0 instalado. Um patch mais novo que o
+# do sistema pode atualizar as chaves e o Android deixar de abrir o /data.
+PLATFORM_SECURITY_PATCH := 2026-12-01
+VENDOR_SECURITY_PATCH := 2022-09-01
+PLATFORM_VERSION := 17
 PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
-# TW_INCLUDE_CRYPTO := true  # desligado: seguranca dos dados no Android 17
-# TW_INCLUDE_CRYPTO_FBE := true  # desligado: seguranca dos dados no Android 17
-# TW_INCLUDE_FBE_METADATA_DECRYPT := true  # desligado: seguranca dos dados no Android 17
+TW_INCLUDE_CRYPTO := true
+TW_INCLUDE_CRYPTO_FBE := true
+TW_INCLUDE_FBE_METADATA_DECRYPT := true
 BOARD_USES_METADATA_PARTITION := true
-# BOARD_USES_QCOM_FBE_DECRYPTION := true  # desligado: seguranca dos dados no Android 17
+BOARD_USES_QCOM_FBE_DECRYPTION := true
 BOARD_SUPPRESS_SECURE_ERASE := true
 TW_USE_FSCRYPT_POLICY := 2
 TW_PREPARE_DATA_MEDIA_EARLY := true

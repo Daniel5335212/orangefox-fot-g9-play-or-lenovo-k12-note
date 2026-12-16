@@ -61,6 +61,17 @@ jobs:
           mka adbd recoveryimage 2>&1 | tee "$HOME/build.log"
           exit ${PIPESTATUS[0]}
 
+      - name: Conferir versao e patch no cabecalho da imagem
+        run: |
+          python3 - "$HOME/fox_12.1/out/target/product/guamp/recovery.img" <<'PY'
+          import struct, sys
+          x = struct.unpack_from('<I', open(sys.argv[1], 'rb').read(48), 44)[0]
+          v, p = x >> 11, x & 0x7ff
+          got = ((v >> 14) & 127, (p >> 4) + 2000, p & 15)
+          print("Android %d, patch %d-%02d" % got)
+          sys.exit(0 if got == (17, 2026, 12) else 1)
+          PY
+
       - name: Enviar a imagem
         uses: actions/upload-artifact@v4
         with:
