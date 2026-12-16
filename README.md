@@ -4,6 +4,10 @@
 
 Aparelho alvo: XT2083-1. Base do código: OrangeFox fox_12.1.
 
+## Descriptografia desligada
+Esta versão de teste não tenta abrir o `/data`, para não mexer nas chaves de criptografia
+do Android 17. O armazenamento interno não fica acessível. **Não use Format Data nem Wipe.**
+
 ## Como compilar
 Aba **Actions** → **Compilar OrangeFox (guamp)** → **Run workflow**.
 A imagem sai em **Artifacts**, no fim da página da execução.
