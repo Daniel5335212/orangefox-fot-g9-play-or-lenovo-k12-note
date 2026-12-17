@@ -11,7 +11,7 @@
 ### Devices
 | Device | Status |
 |---|---|
-| Moto G9 Play XT2083-1 | Being tested |
+| Moto G9 Play XT2083-1 | Tested |
 | Other XT2083 variants | Untested |
 | Lenovo K12 Note (guamp) | Untested |
 
@@ -25,10 +25,11 @@ The image ships the same five touchscreen modules that LineageOS 24.0 loads for 
 | ADB | Works |
 | USB OTG | Works |
 | MTP | Does not work |
-| `/data` decryption | Experimental, not confirmed yet |
+| `/data` decryption (Android 17, password) | Works |
+| Secondary user with pattern lock | Does not decrypt |
 | Permanent install (flash) | Not tested |
 
-The first five results come from builds without decryption.
+Download: see **Releases**. USB OTG was checked on an earlier build.
 
 ### Decryption warning
 Built for LineageOS 24.0 (Android 17), security patch 2026-12-01, vendor patch 2022-09-01.
@@ -55,7 +56,7 @@ If something fails: `adb pull /tmp/recovery.log` (it contains your serial number
 ### Aparelhos
 | Aparelho | Situação |
 |---|---|
-| Moto G9 Play XT2083-1 | Em teste |
+| Moto G9 Play XT2083-1 | Testado |
 | Outras variantes XT2083 | Não testadas |
 | Lenovo K12 Note (guamp) | Não testado |
 
@@ -69,10 +70,11 @@ A imagem traz os mesmos cinco módulos de toque que o LineageOS 24.0 carrega no 
 | ADB | Funciona |
 | USB OTG | Funciona |
 | MTP | Não funciona |
-| Descriptografia do `/data` | Experimental, ainda não confirmada |
+| Descriptografia do `/data` (Android 17, senha) | Funciona |
+| Usuário secundário com padrão | Não descriptografa |
 | Instalação permanente (flash) | Não testada |
 
-Os cinco primeiros resultados são de versões sem descriptografia.
+Download: veja **Releases**. O USB OTG foi verificado em uma versão anterior.
 
 ### Aviso sobre a descriptografia
 Feita para LineageOS 24.0 (Android 17), patch 2026-12-01, vendor 2022-09-01.
