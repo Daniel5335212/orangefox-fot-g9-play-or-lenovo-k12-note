@@ -22,7 +22,6 @@ jobs:
       - name: Publicar
         run: |
           cp out/recovery.img "OrangeFox-$TAG.img" 2>/dev/null || cp "$(find out -name recovery.img)" "OrangeFox-$TAG.img"
-          mv "OrangeFox-$TAG.img" OrangeFox-R12.0-guamp-beta1.img
           sha256sum OrangeFox-R12.0-guamp-beta1.img > SHA256SUMS.txt
           gh release create "$TAG" OrangeFox-R12.0-guamp-beta1.img SHA256SUMS.txt \
             --target ab32f9be5b01e35acbbcf99a570d9fea2dd1367b --prerelease \
